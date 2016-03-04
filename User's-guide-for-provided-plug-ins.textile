@@ -1,0 +1,125 @@
+The common description of how to use the plug-ins of each type is given in the *"NetBlox":https://github.com/ispras/NetBlox* "User's guide":https://github.com/ispras/NetBlox/wiki/User%27s-guide . Here some specific details for concrete plug-ins are present along with the description of their parameters in scenario XML.
+The plug-ins were developed under Ubuntu 12.04, JDK 1.7. Tests have been run for this environment and under Windows 7 (also JDK 1.7).
+
+h2. Graphs generation/provision
+
+Plug-ins in this section extend the @graph.providers@ extension point (along with @scenario.parsers@). They either generate graphs by some special algorithm or upload already existing graphs to the system this way or another. The tags with their parameters values reside in scenario inside @<graph/>@ elements of @<graphs/>@ section of every @<task/>@.
+
+h3. External graphs (graphProviderExternal)
+
+The value of the _type_ attribute of @<graph/>@ is "none". This plug-in allows to specify direct (or relative, from graph files root directory) path to an external file with a graph of any type, presented in the "edge list" format. All the computations will be run on that graph, their results will be stored in its folder. The plug-in parameters tags inside @<graph/>@ are:
+* @<directoryPath/>@ - path to the directory where the graph file will be and where NetBlox will store the corresponding results; reference and external sets of groups of nodes are to be specified relative to this directory;
+* @<graphFileName/>@ - the name of the file containing the graph.
+
+h3. LFR (graphProviderLFR)
+
+The value of the _type_ attribute of <graph/> is "LFR". This plug-in generates graphs using LFR algorithm by Andrea Lancichinetti et al. For this purpose it calls an external binary, provided by the authors of the algorithm (or rather one of the binaries: they differ for directed/undirected and weighted/unweighted algorithms). These binaries are supposed to reside in the ./apps/ subdirectory of the directory that contains the plug-in @*@.jar (or in the root of plug-in directory if loaded from git). The specific plug-in parameters tags (in addition to those common for all graph plug-ins) are:
+* @<n/>*@ - number of nodes;
+* @<Om/>*@ - number of communities per node in an intersection;
+* @<OnShare/>*@ - share of nodes that participate in intersections, \in [0.0; 1.0];
+* @<minc/>*, **@ - the minimal size of generated communities;
+* @<maxc/>*, **@ - the maximal size of generated communities;
+* @<mu/>*, **@ - \mu, mixing parameter, see the description of the algorithm (for unweighted graphs);
+* @<averageNodeDegree/>*, **@ - the average node degree;
+* @<maximalNodeDegree/>*, **@ - the maximal node degree;
+* @<minusExponent1_degreeSequence/>*, **@ - the absolute value of the exponent for degrees sequence;
+* @<minusExponent2_commSizesDistribution/>*, **@ - the absolute value of the exponent for communities sizes distribution;
+* @<averageClusteringCoefficient/>*, **@ - the average clustering coefficient (for undirected graphs).
+
+Not all parameters for weighted graphs generation are supported in the current version of the plug-in (@<muTopology/>@, @<muWeights/>@, @<exponentWeightDistribution/>@ are left out).
+
+h2. Graph mining
+
+Graph mining plug-ins extend @graph.miners@ extension point (and @scenario.parsers@ of course). They implement algorithms that mine data of all sorts from graphs (and sets of groups of their nodes): paths search, GCD, characteristics evaluation and many many other. Performance statistics can be gathered for running the algorithms in these plug-ins (that is done by the host plug-in of "NetBlox":https://github.com/ispras/NetBlox). The results of their work can be examined later by numeric characteristics computation plug-ins (see next section).
+In current version of NetBlox graph mining plug-ins can take for input a single graph, a graph with a set of groups of nodes or a graph with a collection of sets of groups of nodes. All this data is described in @<graphs/>@ section inside @<graph/>@ descriptions (a single graph is the main unit of input data now). Which data is required – that is defined inside the plug-in. If it asks for a single set of groups of nodes then a number of computations will be run with one same graph for all the files (containing sets) listed inside @<externalForMining/>@ tag in @<graph/>@. If the graph mining plug-in needs a collection of sets of groups of graph nodes then it will receive the sets of groups from all the files from @<externalForMining/>@ at once.
+The parameters for the algorithms in plug-ins that require them are listed in scenario as specific subtags inside the corresponding @<algorithm/>@ tag. The descriptions of plug-ins (extensions) follow.
+
+h3. GCE (minerGCE)
+
+The value of _name_ attribute of @<algorithm/>@ is "GCE". As its name says, this plug-in runs the Greedy Clique Expansion algorithm for Global Communities Detection by Conrad Lee et al. It needs for input only the original graph. It uses the author's implementation of the algorithm. The corresponding binary must reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git). A user can specify one of algorithm's parameters in scenario:
+* @<minimalCliqueSize/>**@ - the minimal size of cliques discovered by the algorithm at its 1st stage.
+
+h3. MOSES (minerMOSES)
+
+The value of _name_ attribute of @<algorithm/>@ is "MOSES". The plug-in runs the authors implementation of MOSES Global Communities Detection algorithm. The binaries it uses reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git). For input it takes only the original graph. No additional parameters are specified in scenario.
+
+h3. OSLOM (minerOSLOM)
+
+The value of _name_ attribute of @<algorithm/>@ is "OSLOM". The plug-in runs the authors implementation of OSLOM Global Communities Detection algorithm. The binaries it uses reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git). For input it takes only the original graph. No additional parameters are specified in scenario.
+
+h3. SLPA (GANXiS) (minerSLPA_GANXiS)
+
+The value of _name_ attribute of @<algorithm/>@ is "SLPA". The plug-in runs the authors implementation of SLPA Global Communities Detection algorithm by Xie, Szymanski (now it is known as GANXiS algorithm). To run it an external @*@.jar provided by the authors is used (it also requires a commons-collections library @*@.jar); the latter is kept in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (see instructions for IDE if launching NetBlox from one).
+A user can use the following parameters in scenario:
+* @<iterations/>*, **@ - maximal number of iterations the algorithm will run;
+* @<threshold/>*, **@ - see SLPA algorithm description;
+* @<minC/>*, **@, @<maxC/>*, **@ - minimal and maximal size of detected communities.
+
+h3. Dijkstra's shortest path (minerDijkstraShortestPath)
+
+The value of _name_ attribute of @<algorithm/>@ is "Dijkstra". This plug-in implements the Dijkstra's shortest path search algorithm. In this case @<algorithm/>@ can have two more unobligate boolean attributes:
+# _findForAll_ tells the plug-in to search for all possible paths if the source or the target node are not defined (see parameters; default is @false@);
+# _findSingle_ says that it's necessary to find and return only one path per pair of source-target nodes (multiple paths will be searched and returned otherwise; default is @true@).
+
+A user can specify two parameters in scenario inside @<algorithm/>@ tag:
+* @<sourceNodeID/>*, **@ - the integer ID of the source node from which the path starts; if it is not defined then the plug-in will try to find paths starting from all nodes of the graph (except the target one) if _findForAll_ is set @true@;
+* @<targetNodeID/>*, **@ - the integer ID of the target node for paths; if it's undefined then the plug-in will search paths leading to all nodes in graph as their targets (except the source node) if _findForAll_ is set @true@.
+
+h3. NMI as graph mining plug-in (numericQualityNMI)
+
+The value of _name_ attribute of @<algorithm/>@ is "NMI". Here one plug-in allows to run the NMI measure computation both as a GCD quality measure (see next section) and as a graph mining plug-in. The interface to NMI as a graph miner was created so as to gather information about algorithm's execution time in different cases. To run it the plug-in uses an external implementation provided by its authors (Andrea Lancichinetti et al.). The corresponding binaries must be put to the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git).
+As a graph mining plug-in NMI needs two sets of groups of nodes (of same graph) that it will compare. So paths to two files must be specified inside @<externalForMining/>@ tag (in @<setOfGroupsFile/>@ subtags) for each @<graph/>@ in @<task/>@ (well, for those on whose communities the user wants to get his results).
+No parameters are specified for the algorithm. The numeric values that are output by this graph mining plug-in can be assessed later with some numeric characteristics from @<measures/>@ section.
+
+h3. Degrees of nodes distribution as graph mining plug-in (numericGraphStats)
+
+This plug-in performs both numeric characteristics computation (see next section) and graph mining. It computes the distribution of degrees of nodes in a graph. The value of _name_ attribute of @<algorithm/>@ is "degreesDistribution".
+The computations are run using SNAP (Stanford Network Analysis Project) library via python interface. Thus this plug-in requires +python+ to be installed in the system along with "snap":http://snap.stanford.edu/snappy/index.html library for it. The @*@.py adapter that is used in computations resides in the ./apps/ subdirectory of the directory that contains the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git).
+
+h3. Distributions on groups of nodes as graph mining (numericDistributionsOnGroupsOfNodes)
+
+There's another plug-in that performs numeric characteristics computation (see next section) and graph mining in the same time. It computes two distributions: distribution of groups of nodes (communities) sizes and nodes in groups memberships distribution. The corresonding values of _name_ attribute of @<algorithm/>@ are "commSizesDistribution" and "nodesMembershipsDistribution". For the computations this plug-in takes sets of groups of nodes from files listed inside @<externalForMining/>@ in @<graph/>@s (a run of algorithm per file).
+
+
+h2. Numeric characteristics, measures
+
+The plug-ins in this section compute different measures and characteristic statistics that allow to examine the results of work of graph mining plug-ins as well as the properties of graphs and sets of groups of their nodes (communities) provided in files that are listed inside of @<external/>@ in @<graph/>@s. None of the provided characteristics computation plug-ins has any parameters for a user to define in scenario.
+
+h3. Pipe mined characteristic (pipeMinedCharacteristic)
+
+The value of _name_ attribute of @<measure/>@ is "pipeMined". This special plug-in runs only on the results of graph mining plug-ins that have computed numeric characterictics themselves. It takes those results and just returns them without modification (can be useful when a user wants somewhy to plot those results).
+
+h3. NMI (numericQualityNMI)
+
+The value of _name_ attribute of @<measure/>@ is "NMI". The plug-in computes the NMI quality measure for GCD plug-ins results (the plug-ins called in @<graphMining/>@ section that have returned sets of groups of nodes as the results of their work). It can also evaluate the quality of sets of groups of nodes provided in files that are listed inside of @<external/>@ in @<graph/>@s. For the assessment it uses a reference set of groups of nodes from the file named in @<reference/>@ tag of @<graph/>@.
+To run the computations this plug-in uses an external implementation provided by its authors (Andrea Lancichinetti et al.). The corresponding binaries must be put to the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git).
+
+h3. Characteristic statistics for graphs (numericGraphStats)
+
+This plug-in computes several graph statistics, both on original graphs (described in @<graphs/>@ section) and on mined ones (graphs and paths in graphs that were returned by graph mining plug-ins, one graph/path at a time). The values of _name_ attribute of @<measure/>@ are "diameter", "clusteringCoef", "degreesDistribution", "averageDegree" (diameter of a graph; clustering coefficient; distribution of nodes degrees; average node degree).
+The computations are run using SNAP (Stanford Network Analysis Project) library via python interface. Thus this plug-in requires +python+ to be installed in the system along with "snap":http://snap.stanford.edu/snappy/index.html library for it. The @*@.py adapter used in computations resides in the ./apps/ subdirectory of the directory that contains the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git).
+
+h3. Characteristic statistics for communities (numericCommunitiesStats)
+
+This plug-in computes a number of characteristic statistics for communities (sets of groups of nodes). It runs both on those returned by graph mining plug-ins and those provided via the @<external/>@ tag in @<graph/>@s.  The values of _name_ attribute of @<measure/>@ are:
+* commCohesiveness – communities cohesiveness; this algorithm is run using an external binary application NCPPlot, provided by its authors, that must reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git);
+* TPR – Triangle Participation Ratio;
+* commSeparability – communities separability;
+* commDensity – communities density;
+* commConductance – communities conductance;
+* ICDF – maximal internal community degree fraction;
+* ConnectedComponentsInCommunities – number of connected components in each community;
+* cohesionViaTriangles – cohesion, computed via triangles;
+* averageCohesionViaTriangles – average cohesion via triangles, evidently;
+* CommonEdgeProbability – the probability of existence of an edge between two nodes that share n common communities (the dependency of probability from the number of communities shared);
+* NumberOfEdgesFromSize – the dependency of number of edges in a community from its size.
+
+This plug-in is implemented partly on Scala, so it requires a scala-ide library among the @*@.jar's of ./plugins/ subdirectory of the standalone application root directory (+org.scala-ide.scala.library_2.9.3.jar+ for example; it has to be registered as any other plug-in in NetBlox).
+
+h3. Distributions on set of groups of nodes (numericDistributionsOnGroupsOfNodes)
+
+This the same plug-in that was mentioned among the graph mining plug-ins. It computes two distributions: distribution of groups of nodes (communities) sizes and nodes in groups memberships distribution. The corresonding values of _name_ attribute of @<algorithm/>@ are "commSizesDistribution" and "nodesMembershipsDistribution". For the computations of these characteristic statistics plug-in takes the results of graph mining plug-ins that return sets of groups of nodes and the data from files listed inside <external/> in <graph/>s (a run of algorithm per file).
+
+***
+@*@ - these parameters can be described as varying (see "NetBlox":https://github.com/ispras/NetBlox "User's guide":https://github.com/ispras/NetBlox/wiki/User%27s-guide).
+@**@ - these parameters can be omitted.
