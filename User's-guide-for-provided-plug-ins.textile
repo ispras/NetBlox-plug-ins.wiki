@@ -34,10 +34,42 @@ Graph mining plug-ins extend @graph.miners@ extension point (and @scenario.parse
 In current version of NetBlox graph mining plug-ins can take for input a single graph, a graph with a set of groups of nodes or a graph with a collection of sets of groups of nodes. All this data is described in @<graphs/>@ section inside @<graph/>@ descriptions (a single graph is the main unit of input data now). Which data is required – that is defined inside the plug-in. If it asks for a single set of groups of nodes then a number of computations will be run with one same graph for all the files (containing sets) listed inside @<externalForMining/>@ tag in @<graph/>@. If the graph mining plug-in needs a collection of sets of groups of graph nodes then it will receive the sets of groups from all the files from @<externalForMining/>@ at once.
 The parameters for the algorithms in plug-ins that require them are listed in scenario as specific subtags inside the corresponding @<algorithm/>@ tag. The descriptions of plug-ins (extensions) follow.
 
+h3. BigClAM (minerBigClAM)
+
+The value of _name_ attribute of @<algorithm/>@ is "bigclam". The plug-in runs an implementation of a large scale overlapping community detection method based on Cluster Affiliation Graph Model for Big Networks. It is described in paper: J. Yang and J. Leskovec, Overlapping Community Detection at Scale: A Nonnegative Matrix Factorization, WSDM '13. The plug-in uses an executable file from ./apps/ subdirectory. A user can specify algorithm's parameters in scenario:
+* @<numberOfCommunities/>*, **@ - the number of communities to detect;
+* @<minCommunitiesNumber/>*, **@ - minimum number of communities to try;
+* @<maxCommunitiesNumber/>*, **@ - maximum number of communities to try;
+* @<numTrialsOfCommNumbers/>*, **@ - how many trials for the number of communities;
+* @<alphaBacktracking/>*, **@ - alpha for backtracking line search;
+* @<betaBacktracking/>*, **@ - beta for backtracking line search.
+
+h3. Clique Percolation (minerCFinderAdapter)
+
+The value of _name_ attribute of @<algorithm/>@ is "CFinderCPM". The plug-in runs an implementation of method of finding overlapping dense groups of nodes in networks, based on the Clique Percolation Method of "Palla et. al.":http://dx.doi.org/10.1038/nature03607. The plugin uses a @*@.jar file from ./apps/ subdirectory; it requires a license file that can be obtained from the CFinder site. A user can specify algorithm's parameters in scenario:
+* @<minWeightThreshold/>*, **@ - lower link weight threshold;
+* @<maxWeightThreshold/>*, **@ - upper link weight threshold;
+* @<weightIntensityThreshold/>*, **@ - searches with intensity method and specify the lower link weight intensity threshold for the k-cliques;
+* @<kCliqueSize/>*, **@ - the k-clique size (advised to use it only when a link weight intensity threshold is set);
+* @<maxCliquesSearchTime/>*, **@ - maximal time (in seconds) allowed for clique search per node.
+
+h3. DEMON (minerDEMON)
+
+The value of _name_ attribute of @<algorithm/>@ is "DEMON". The plug-in runs an implementation of an algorithm for detecting overlapping communities in complex networks, based on "DEMON: a Local-First Discovery Method for Overlapping Communities":http://www.michelecoscia.com/wp-content/uploads/2012/08/cosciakdd12.pdf. The code originally supported only unweighted undirected graphs, despite of such claims in the paper, but now can handle weighted graphs, not directed. The plug-in uses a python script from ./apps/ subdirectory and needs @networkx@ library to be installed besides basic python installation. A user can specify algorithm's parameters in scenario:
+* @<epsilon/>*, **@ - the tolerance required in order to merge communities;
+* @<min_community_size/>**@ - minimal size of community to detect.
+
+Note, that algorithm is randomized, though _seed_ for random generator is not supported.
+
 h3. GCE (minerGCE)
 
 The value of _name_ attribute of @<algorithm/>@ is "GCE". As its name says, this plug-in runs the Greedy Clique Expansion algorithm for Global Communities Detection by Conrad Lee et al. It needs for input only the original graph. It uses the author's implementation of the algorithm. The corresponding binary must reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git). A user can specify one of algorithm's parameters in scenario:
 * @<minimalCliqueSize/>**@ - the minimal size of cliques discovered by the algorithm at its 1st stage.
+
+h3. Link Communities (minerLinkComm)
+
+The value of _name_ attribute of @<algorithm/>@ is "linkcomm". The plug-in runs an implementation of a method of detecting overlapping communities as groups of links rather than nodes. It is based on "Yong-Yeol Ahn, James P. Bagrow, and Sune Lehmann, Link communities reveal multiscale complexity in networks":http://www.nature.com/nature/journal/v466/n7307/abs/nature09182.html. The plug-in uses executable files located in ./apps/ subdirectory. The code consists of two steps: calculate the similarities and then cluster the edges using a given similarity threshold. A user can specify similarity threshold parameter in scenario:
+* @<threshold/>*@ - all edge pairs beyond a given similarity threshold will be clustered.
 
 h3. MOSES (minerMOSES)
 
@@ -46,6 +78,7 @@ The value of _name_ attribute of @<algorithm/>@ is "MOSES". The plug-in runs the
 h3. OSLOM (minerOSLOM)
 
 The value of _name_ attribute of @<algorithm/>@ is "OSLOM". The plug-in runs the authors implementation of OSLOM Global Communities Detection algorithm. The binaries it uses reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git). For input it takes only the original graph. No additional parameters are specified in scenario.
+*NOTE:* edges with zero weights are not allowed and cause plugin failure.
 
 h3. SLPA (GANXiS) (minerSLPA_GANXiS)
 
