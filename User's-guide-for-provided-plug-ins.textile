@@ -57,7 +57,7 @@ h3. DEMON (minerDEMON)
 
 The value of _name_ attribute of @<algorithm/>@ is "DEMON". The plug-in runs an implementation of an algorithm for detecting overlapping communities in complex networks, based on "DEMON: a Local-First Discovery Method for Overlapping Communities":http://www.michelecoscia.com/wp-content/uploads/2012/08/cosciakdd12.pdf. The code originally supported only unweighted undirected graphs, despite of such claims in the paper, but now can handle weighted graphs, not directed. The plug-in uses a python script from ./apps/ subdirectory and needs @networkx@ library to be installed besides basic python installation. A user can specify algorithm's parameters in scenario:
 * @<epsilon/>*, **@ - the tolerance required in order to merge communities;
-* @<min_community_size/>**@ - minimal size of community to detect.
+* @<minCommunitySize/>*, **@ - minimal size of community to detect.
 
 Note, that algorithm is randomized, though _seed_ for random generator is not supported.
 
