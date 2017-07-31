@@ -20,13 +20,14 @@ The value of the _type_ attribute of <graph/> is "LFR". This plug-in generates g
 * @<minc/>*, **@ - the minimal size of generated communities;
 * @<maxc/>*, **@ - the maximal size of generated communities;
 * @<mu/>*, **@ - \mu, mixing parameter, see the description of the algorithm (for unweighted graphs);
+* @<muTopology/>*, **@ - mixing parameter for topology, see the description of the algorithm (for weighted graphs);
+* @<muWeights/>*, **@ - mixing parameter for weights, see the description of the algorithm (for weighted graphs);
 * @<averageNodeDegree/>*, **@ - the average node degree;
 * @<maximalNodeDegree/>*, **@ - the maximal node degree;
 * @<minusExponent1_degreeSequence/>*, **@ - the absolute value of the exponent for degrees sequence;
 * @<minusExponent2_commSizesDistribution/>*, **@ - the absolute value of the exponent for communities sizes distribution;
+* @<exponentWeightDistribution/>*, **@ - the exponent for weights distribution (for weighted graphs);
 * @<averageClusteringCoefficient/>*, **@ - the average clustering coefficient (for undirected graphs).
-
-Not all parameters for weighted graphs generation are supported in the current version of the plug-in (@<muTopology/>@, @<muWeights/>@, @<exponentWeightDistribution/>@ are left out).
 
 h2. Graph mining
 
