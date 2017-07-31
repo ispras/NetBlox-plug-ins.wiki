@@ -137,15 +137,17 @@ h3. Characteristic statistics for communities (numericCommunitiesStats)
 
 This plug-in computes a number of characteristic statistics for communities (sets of groups of nodes). It runs both on those returned by graph mining plug-ins and those provided via the @<external/>@ tag in @<graph/>@s.  The values of _name_ attribute of @<measure/>@ are:
 * commCohesiveness – communities cohesiveness; this algorithm is run using an external binary application NCPPlot, provided by its authors, that must reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git);
+* commCohesiveness – communities cohesiveness; this algorithm is run using an external binary application NCPPlot, probided by its authors, that must reside in the ./apps/ subdirectory of the directory that will contain the plug-in @*@.jar (or of the root directory of plug-in if the latter is downloaded as sources from git);
 * TPR – Triangle Participation Ratio;
 * commSeparability – communities separability;
 * commDensity – communities density;
 * commConductance – communities conductance;
 * ICDF – maximal internal community degree fraction;
 * ConnectedComponentsInCommunities – number of connected components in each community;
+* ConnectedComponentsInCommunitiesDistribution – distribution of numbers of connected components in each community;
 * cohesionViaTriangles – cohesion, computed via triangles;
 * averageCohesionViaTriangles – average cohesion via triangles, evidently;
-* CommonEdgeProbability – the probability of existence of an edge between two nodes that share n common communities (the dependency of probability from the number of communities shared);
+* CommonEdgeFrequency – the frequency of existence of an edge between two nodes that share @n@ common communities (the dependency of probability from the number of communities shared);
 * NumberOfEdgesFromSize – the dependency of number of edges in a community from its size.
 
 This plug-in is implemented partly on Scala, so it requires a scala-ide library among the @*@.jar's of ./plugins/ subdirectory of the standalone application root directory (+org.scala-ide.scala.library_2.9.3.jar+ for example; it has to be registered as any other plug-in in NetBlox).
